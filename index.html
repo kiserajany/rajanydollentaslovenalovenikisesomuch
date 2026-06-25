@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Museum of You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ─── RESET & BASE ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:        #0d0b0e;
+  --cream:      #f5efe6;
+  --gold:       #c9a84c;
+  --gold-dim:   #8a6d2f;
+  --rose:       #c97b7b;
+  --slate:      #3d5a73;
+  --mist:       #b8cdd8;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body:    'Cormorant Garamond', 'Times New Roman', serif;
+  --ff-fell:    'IM Fell English', Georgia, serif;
+  --nav-h:      48px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  width: 100%; height: 100%;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ff-body);
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ─── SCREEN LAYER SYSTEM ──────────────────────────────────── */
+.screen {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  z-index: 0;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  z-index: 10;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PASSWORD SCREEN
+════════════════════════════════════════════════════════════ */
+#screen-password {
+  background: radial-gradient(ellipse at center, #1a1520 0%, #0d0b0e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+/* Floating gold particles */
+#screen-password::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 1px at 20% 30%, rgba(201,168,76,0.4) 0%, transparent 1px),
+    radial-gradient(circle 1px at 80% 20%, rgba(201,168,76,0.3) 0%, transparent 1px),
+    radial-gradient(circle 1px at 60% 70%, rgba(201,168,76,0.25) 0%, transparent 1px),
+    radial-gradient(circle 1px at 35% 80%, rgba(201,168,76,0.35) 0%, transparent 1px),
+    radial-gradient(circle 1px at 90% 60%, rgba(201,168,76,0.2) 0%, transparent 1px);
+  animation: sparkle 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sparkle {
+  0%   { opacity: 0.4; transform: translateY(0); }
+  100% { opacity: 1;   transform: translateY(-8px); }
+}
+
+.pw-eyebrow {
+  font-family: var(--ff-body);
+  font-size: clamp(0.6rem, 2vw, 0.75rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+  max-width: 90vw;
+  line-height: 1.6;
+}
+.pw-title {
+  font-family: var(--ff-display);
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--cream);
+  line-height: 1.15;
+}
+.pw-subtitle {
+  font-family: var(--ff-body);
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  font-weight: 300;
+  color: var(--cream);
+  opacity: 0.45;
+  letter-spacing: 0.1em;
+}
+.pw-divider {
+  width: 60px; height: 1px;
+  background: var(--gold);
+  opacity: 0.4;
+}
+.pw-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+}
+.pw-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(201,168,76,0.4);
+  color: var(--gold);
+  font-family: var(--ff-display);
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  font-style: italic;
+  letter-spacing: 0.4em;
+  text-align: center;
+  width: min(240px, 80vw);
+  padding: 0.5rem 0;
+  outline: none;
+  transition: border-color 0.3s;
+  caret-color: var(--gold);
+}
+.pw-input::placeholder { color: rgba(201,168,76,0.25); font-size: clamp(0.8rem, 3vw, 1rem); letter-spacing: 0.2em; }
+.pw-input:focus { border-bottom-color: var(--gold); }
+.pw-btn {
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.4);
+  color: var(--gold);
+  font-family: var(--ff-body);
+  font-size: clamp(0.65rem, 2vw, 0.75rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 0.7rem 2.2rem;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pw-btn:hover, .pw-btn:active { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+.pw-error {
+  font-family: var(--ff-body);
+  font-size: 0.8rem;
+  color: var(--rose);
+  letter-spacing: 0.15em;
+  opacity: 0;
+  transition: opacity 0.3s;
+  height: 1em;
+}
+.pw-error.visible { opacity: 1; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-8px); }
+  40%     { transform: translateX(8px); }
+  60%     { transform: translateX(-5px); }
+  80%     { transform: translateX(5px); }
+}
+.shake { animation: shake 0.45s ease; }
+
+/* ════════════════════════════════════════════════════════════
+   ENTRANCE HALL
+════════════════════════════════════════════════════════════ */
+#screen-entrance {
+  background: radial-gradient(ellipse at 50% 80%, #2a1f14 0%, #0d0b0e 70%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+#screen-entrance::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, rgba(201,168,76,0.06) 0%, transparent 15%, transparent 85%, rgba(201,168,76,0.06) 100%),
+    repeating-linear-gradient(to right, transparent, transparent 59px, rgba(201,168,76,0.04) 60px);
+  pointer-events: none;
+}
+.hall-text {
+  text-align: center;
+  z-index: 2;
+  max-width: min(500px, 90vw);
+}
+.hall-eyebrow {
+  font-family: var(--ff-body);
+  font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.6;
+  margin-bottom: 0.8rem;
+  line-height: 1.7;
+}
+.hall-welcome {
+  font-family: var(--ff-display);
+  font-size: clamp(1.3rem, 5vw, 2.2rem);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 0.6rem;
+}
+.door-scene {
+  position: relative;
+  width: min(360px, 85vw);
+  height: min(460px, 55vh);
+  z-index: 2;
+  flex-shrink: 0;
+}
+.door-arch {
+  position: absolute; inset: 0;
+  border: 1px solid rgba(201,168,76,0.25);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  pointer-events: none; z-index: 1;
+}
+.door-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(201,168,76,0.35) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  z-index: 1;
+}
+.door-scene.open .door-glow { opacity: 1; }
+.doors {
+  position: absolute; inset: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.door {
+  flex: 1;
+  background: linear-gradient(160deg, #1c1610 0%, #2a2018 40%, #1a1308 100%);
+  transition: transform 1.4s cubic-bezier(0.76, 0, 0.24, 1);
+  position: relative;
+  border: 1px solid rgba(201,168,76,0.2);
+}
+.door::after {
+  content: '';
+  position: absolute;
+  top: 15%; width: 14px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c9a84c 0%, #8a6d2f 100%);
+  box-shadow: 0 0 8px rgba(201,168,76,0.5);
+}
+.door-left::after  { right: 12px; }
+.door-right::after { left: 12px; }
+.door-scene.open .door-left  { transform: translateX(-100%); }
+.door-scene.open .door-right { transform: translateX(100%); }
+.door-interior {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 3;
+}
+.enter-btn {
+  opacity: 0;
+  pointer-events: none;
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.5);
+  color: var(--gold);
+  font-family: var(--ff-body);
+  font-size: clamp(0.6rem, 2vw, 0.7rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.8rem;
+  cursor: pointer;
+  transition: background 0.3s, opacity 0.8s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.door-scene.open .enter-btn { opacity: 1; pointer-events: auto; }
+.enter-btn:hover, .enter-btn:active { background: rgba(201,168,76,0.12); }
+
+/* ════════════════════════════════════════════════════════════
+   MUSEUM SHELL
+════════════════════════════════════════════════════════════ */
+#screen-museum {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── NAV ── */
+.museum-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(13,11,14,0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  padding: 0;
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 1rem 0.4rem;
+  gap: 0.5rem;
+}
+.nav-logo {
+  font-family: var(--ff-display);
+  font-size: clamp(0.75rem, 2.5vw, 1rem);
+  font-style: italic;
+  color: var(--gold);
+  opacity: 0.85;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Hamburger for mobile */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-hamburger span {
+  display: block;
+  width: 20px; height: 1px;
+  background: var(--gold);
+  opacity: 0.7;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-rooms-wrap {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-rooms-wrap::-webkit-scrollbar { display: none; }
+.nav-rooms {
+  display: flex;
+  gap: 0;
+  list-style: none;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+.nav-rooms li button {
+  background: none;
+  border: none;
+  color: var(--cream);
+  font-family: var(--ff-body);
+  font-size: clamp(0.55rem, 1.8vw, 0.68rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.3s, color 0.3s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-rooms li button:hover,
+.nav-rooms li button.active { opacity: 1; color: var(--gold); }
+
+/* ROOM WRAPPER */
+.room-wrapper {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+/* offset is set dynamically by JS */
+
+/* Each room */
+.room {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.room.active { opacity: 1; pointer-events: all; }
+.room-content {
+  width: 100%;
+  max-width: 700px;
+  padding: 4rem 1.2rem 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Room header */
+.room-header {
+  text-align: center;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+.room-eyebrow {
+  font-family: var(--ff-body);
+  font-size: clamp(0.58rem, 1.8vw, 0.65rem);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 0.6rem;
+}
+.room-title {
+  font-family: var(--ff-display);
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.room-divider {
+  width: 50px; height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+  margin: 0 auto;
+}
+
+/* Image frame */
+.image-frame {
+  border: 1px solid rgba(201,168,76,0.5);
+  padding: 10px;
+  background: rgba(0,0,0,0.35);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.3);
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
+  max-width: 460px;
+}
+.image-frame:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 50px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.3);
+}
+.image-frame::before {
+  content: '';
+  position: absolute; inset: 3px;
+  border: 1px solid rgba(201,168,76,0.15);
+  pointer-events: none;
+}
+.image-frame img {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 35vw, 280px);
+  object-fit: cover;
+  background: #1a1410;
+}
+.frame-caption {
+  font-family: var(--ff-body);
+  font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+  letter-spacing: 0.2em;
+  text-align: center;
+  padding: 0.6rem 0 0.2rem;
+  opacity: 0.45;
+  text-transform: uppercase;
+}
+
+/* Text frame */
+.text-frame {
+  width: 100%;
+  max-width: 560px;
+  font-family: var(--ff-body);
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  font-weight: 300;
+  line-height: 1.9;
+  text-align: center;
+  opacity: 0.8;
+  padding: 1.2rem 1.2rem;
+  border-left: 2px solid rgba(201,168,76,0.25);
+  border-right: 2px solid rgba(201,168,76,0.25);
+  font-style: italic;
+  white-space: pre-line;
+}
+.text-frame.quote {
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-top: 1px solid rgba(201,168,76,0.2);
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+}
+
+/* Two-column grid */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: 100%;
+  max-width: 460px;
+}
+@media (max-width: 420px) { .two-col { grid-template-columns: 1fr; } }
+.two-col .image-frame { max-width: 100%; }
+.two-col .image-frame img { height: clamp(140px, 28vw, 200px); }
+
+/* ── SCROLLBAR ── */
+.room::-webkit-scrollbar { width: 3px; }
+.room::-webkit-scrollbar-track { background: transparent; }
+.room::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.2); border-radius: 2px; }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM I — FAITH
+   Palette: deep liturgical burgundy + aged gold + ivory
+   Feels like: candlelit cathedral, stained glass at dusk
+════════════════════════════════════════════════════════════ */
+#room-faith {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(160,60,60,0.22) 0%, transparent 55%),
+    linear-gradient(180deg, #18090c 0%, #100608 100%);
+  color: #f0e2cc;
+}
+/* Stained glass bar — rich jewel tones */
+#room-faith::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 6px;
+  background: linear-gradient(to right,
+    #8b1a1a 0%, #8b1a1a 14%,
+    #c9a84c 14%, #c9a84c 28%,
+    #2d6e4a 28%, #2d6e4a 42%,
+    #2a3f6e 42%, #2a3f6e 56%,
+    #5c2a8c 56%, #5c2a8c 70%,
+    #8b4040 70%, #8b4040 85%,
+    #c9a84c 85%, #c9a84c 100%
+  );
+  opacity: 0.9;
+  z-index: 1;
+}
+/* Gothic arch glow */
+#room-faith::after {
+  content: '';
+  position: absolute;
+  top: 6px; left: 50%; transform: translateX(-50%);
+  width: min(180px, 45vw); height: min(260px, 33vh);
+  background: radial-gradient(ellipse at 50% 30%, rgba(160,50,50,0.1) 0%, transparent 70%);
+  border-left: 1px solid rgba(160,60,60,0.2);
+  border-right: 1px solid rgba(160,60,60,0.2);
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  pointer-events: none;
+}
+@keyframes candle {
+  0%,100% { opacity: 0.75; transform: scale(1); }
+  25%     { opacity: 0.95; transform: scale(1.02); }
+  75%     { opacity: 0.65; transform: scale(0.98); }
+}
+#room-faith .image-frame { animation: candle 5s ease-in-out infinite; border-color: rgba(180,80,80,0.55); }
+#room-faith .room-eyebrow { color: #d4a04a; }
+#room-faith .room-title   { color: #f0e2cc; }
+#room-faith .room-divider { background: #c9a84c; }
+#room-faith .text-frame   { border-color: rgba(160,60,60,0.3); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM II — BEDROOM
+   Palette: dusty mauve + blush + silver-pink moonlight
+   Feels like: 2 a.m., fairy lights, soft blankets
+════════════════════════════════════════════════════════════ */
+#room-bedroom {
+  background:
+    radial-gradient(ellipse at 60% 20%, rgba(180,100,140,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(120,80,110,0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #180d16 0%, #100a10 100%);
+  color: #f0dde8;
+}
+/* Fairy-light dots scatter */
+#room-bedroom::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle 2px at 10% 15%, rgba(255,200,220,0.5) 0%, transparent 2px),
+    radial-gradient(circle 2px at 88% 12%, rgba(255,200,220,0.4) 0%, transparent 2px),
+    radial-gradient(circle 2px at 55% 8%,  rgba(255,200,220,0.45) 0%, transparent 2px),
+    radial-gradient(circle 2px at 30% 22%, rgba(255,200,220,0.35) 0%, transparent 2px),
+    radial-gradient(circle 2px at 72% 25%, rgba(255,200,220,0.4) 0%, transparent 2px),
+    radial-gradient(circle 2px at 18% 40%, rgba(255,200,220,0.3) 0%, transparent 2px),
+    radial-gradient(circle 2px at 93% 35%, rgba(255,200,220,0.35) 0%, transparent 2px),
+    radial-gradient(circle 2px at 45% 50%, rgba(255,200,220,0.25) 0%, transparent 2px);
+  animation: fairy-twinkle 4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+/* Soft moon wash from top-right */
+#room-bedroom::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 85% 0%, rgba(200,160,200,0.1) 0%, transparent 55%);
+  pointer-events: none;
+}
+@keyframes fairy-twinkle {
+  0%   { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+@keyframes lamp-pulse {
+  0%,100% { opacity: 0.82; filter: brightness(1); }
+  50%     { opacity: 1; filter: brightness(1.05); }
+}
+#room-bedroom .image-frame { animation: lamp-pulse 5s ease-in-out infinite; border-color: rgba(200,140,180,0.55); }
+#room-bedroom .room-eyebrow { color: #d4a0c0; }
+#room-bedroom .room-title   { color: #f0dde8; }
+#room-bedroom .room-divider { background: #c890b4; }
+#room-bedroom .text-frame   { border-color: rgba(180,100,150,0.25); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM III — RAIN
+   Palette: cold grey-teal + slate + icy silver streaks
+   Feels like: 3 a.m., window condensation, distant thunder
+════════════════════════════════════════════════════════════ */
+#room-rain {
+  background: linear-gradient(180deg, #060b0f 0%, #080f16 50%, #05090d 100%);
+  color: #b8ccd8;
+}
+@keyframes rain-fall {
+  0%   { background-position: 0 -100px; }
+  100% { background-position: 20px 100vh; }
+}
+#room-rain::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      174deg,
+      transparent 0px, transparent 11px,
+      rgba(80,130,180,0.05) 11px, rgba(80,130,180,0.05) 12px
+    );
+  animation: rain-fall 2.8s linear infinite;
+  pointer-events: none;
+}
+/* Cold teal window glow */
+#room-rain::after {
+  content: '';
+  position: absolute;
+  top: 60px; left: 50%; transform: translateX(-50%);
+  width: min(300px, 75vw); height: min(340px, 45vh);
+  border: 1px solid rgba(60,110,150,0.18);
+  box-shadow: inset 0 0 80px rgba(0,15,35,0.6), 0 0 50px rgba(0,15,35,0.4);
+  pointer-events: none;
+}
+#room-rain .room-eyebrow  { color: #7aaccC; }
+#room-rain .room-title    { color: #b8ccd8; }
+#room-rain .room-divider  { background: #5a90a8; }
+#room-rain .image-frame   { border-color: rgba(80,130,170,0.45); }
+#room-rain .text-frame    { border-color: rgba(60,110,150,0.25); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM IV — RECORD
+   Palette: near-black + electric violet + neon magenta hints
+   Feels like: concert dark, vinyl spinning under a blacklight
+════════════════════════════════════════════════════════════ */
+#room-record {
+  background:
+    radial-gradient(ellipse at center, #120818 0%, #070308 100%);
+  color: #e0d0f0;
+}
+@keyframes spin-vinyl {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+#room-record::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: min(480px, 90vw); height: min(480px, 90vw);
+  border-radius: 50%;
+  border: 1px solid rgba(140,80,200,0.08);
+  box-shadow:
+    0 0 0 20px rgba(140,80,200,0.04),
+    0 0 0 45px rgba(180,60,180,0.03),
+    0 0 0 75px rgba(140,80,200,0.025),
+    0 0 0 110px rgba(100,60,160,0.015);
+  animation: spin-vinyl 28s linear infinite;
+  pointer-events: none;
+}
+/* Violet ambient glow */
+#room-record::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(140,60,200,0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, rgba(200,40,160,0.07) 0%, transparent 45%);
+  pointer-events: none;
+}
+@keyframes vinyl-pulse {
+  0%,100% { transform: scale(1);    box-shadow: 0 0 0   0 rgba(160,80,220,0.2); }
+  50%     { transform: scale(1.01); box-shadow: 0 0 22px 6px rgba(160,80,220,0.15); }
+}
+#room-record .image-frame {
+  border-radius: 50% !important;
+  overflow: hidden;
+  border-color: rgba(160,90,220,0.65) !important;
+  animation: vinyl-pulse 4s ease-in-out infinite;
+  max-width: min(300px, 75vw);
+}
+#room-record .image-frame img {
+  border-radius: 50%;
+  width: min(280px, 70vw) !important;
+  height: min(280px, 70vw) !important;
+  min-width: unset;
+}
+#room-record .room-eyebrow { color: #b880e8; }
+#room-record .room-title   { color: #e0d0f0; }
+#room-record .room-divider { background: #a060d0; }
+#room-record .text-frame   { border-color: rgba(140,80,200,0.25); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM V — CAFÉ
+   Palette: toasty sienna + espresso brown + cream gold
+   Feels like: a corner table, ceramic mug, afternoon light
+════════════════════════════════════════════════════════════ */
+#room-cafe {
+  background:
+    radial-gradient(ellipse at 35% 55%, #251608 0%, #130c05 65%, #0a0703 100%);
+  color: #f0e4cc;
+}
+@keyframes steam {
+  0%   { opacity: 0; transform: translateY(0) scaleX(1); }
+  30%  { opacity: 0.55; }
+  80%  { opacity: 0.15; transform: translateY(-60px) scaleX(1.4); }
+  100% { opacity: 0; transform: translateY(-80px) scaleX(1.6); }
+}
+/* Warm sienna floor glow */
+#room-cafe::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 45%;
+  background: linear-gradient(to top, rgba(160,90,30,0.09) 0%, transparent 100%);
+  pointer-events: none;
+}
+/* Coffee ring watermark */
+#room-cafe::after {
+  content: '';
+  position: absolute;
+  bottom: 18%; right: 8%;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 2px solid rgba(160,90,30,0.12);
+  box-shadow: 0 0 0 8px rgba(160,90,30,0.05), inset 0 0 0 2px rgba(160,90,30,0.06);
+  pointer-events: none;
+}
+.steam-wrap {
+  position: relative;
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 8px;
+  height: 50px;
+  margin-bottom: -1rem;
+  pointer-events: none;
+}
+.steam {
+  width: 4px; height: 30px;
+  background: linear-gradient(to top, rgba(240,220,180,0.38), transparent);
+  border-radius: 4px;
+  filter: blur(2px);
+  animation: steam 2.5s ease-in-out infinite;
+}
+.steam:nth-child(2) { animation-delay: 0.5s; }
+.steam:nth-child(3) { animation-delay: 1s; }
+#room-cafe .room-eyebrow { color: #c8823a; }
+#room-cafe .room-title   { color: #f0e4cc; }
+#room-cafe .room-divider { background: #b87030; }
+#room-cafe .image-frame  { border-color: rgba(180,110,50,0.55); }
+#room-cafe .text-frame   { border-color: rgba(160,90,30,0.28); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM VI — LIBRARY
+   Palette: deep forest ink + aged parchment + emerald accents
+   Feels like: old pages, wood shelves, a reading lamp at midnight
+════════════════════════════════════════════════════════════ */
+#room-library {
+  background:
+    radial-gradient(ellipse at 15% 50%, rgba(30,70,40,0.18) 0%, transparent 50%),
+    linear-gradient(180deg, #090e09 0%, #0c110a 100%);
+  color: #e0d8b8;
+}
+/* Ruled notebook paper lines */
+#room-library::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 30px,
+    rgba(60,100,50,0.06) 30px, rgba(60,100,50,0.06) 31px
+  );
+  pointer-events: none;
+}
+/* Multi-colour book spine strip — left edge */
+#room-library::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0; width: 6px;
+  background: linear-gradient(to bottom,
+    rgba(80,140,60,0.4),
+    rgba(50,100,70,0.35),
+    rgba(100,150,50,0.3),
+    rgba(40,90,55,0.4),
+    rgba(80,140,60,0.35)
+  );
+  pointer-events: none;
+}
+@keyframes page-turn {
+  0%,100% { transform: skewX(0deg); opacity: 0.9; }
+  50%     { transform: skewX(0.4deg); opacity: 1; }
+}
+#room-library .image-frame { animation: page-turn 7s ease-in-out infinite; border-color: rgba(80,140,60,0.5); }
+#room-library .room-eyebrow { color: #80b860; }
+#room-library .room-title   { color: #e0d8b8; }
+#room-library .room-divider { background: #6a9e48; }
+#room-library .text-frame   { border-color: rgba(70,120,50,0.3); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM VII — CLOUD
+   Palette: deep indigo + lavender mist + pale silver stars
+   Feels like: lying in a field at night, half-asleep, dreaming
+════════════════════════════════════════════════════════════ */
+#room-cloud {
+  background: linear-gradient(180deg, #0e0b1f 0%, #130f2a 40%, #0a0818 100%);
+  color: #d8d0f0;
+}
+@keyframes drift {
+  0%,100% { transform: translateX(0) translateY(0); opacity: 0.7; }
+  33%     { transform: translateX(10px) translateY(-5px); opacity: 1; }
+  66%     { transform: translateX(-6px) translateY(3px); opacity: 0.8; }
+}
+/* Indigo nebula wisps */
+#room-cloud::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 25%, rgba(120,100,220,0.1) 0%, transparent 40%),
+    radial-gradient(ellipse at 75% 55%, rgba(160,120,240,0.08) 0%, transparent 35%),
+    radial-gradient(ellipse at 50% 10%, rgba(80,80,200,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 75%, rgba(180,140,255,0.06) 0%, transparent 35%);
+  animation: drift 14s ease-in-out infinite;
+  pointer-events: none;
+}
+/* Silver stars */
+#room-cloud::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle 1px at 12% 18%, rgba(220,210,255,0.6) 0%, transparent 1px),
+    radial-gradient(circle 1px at 80% 12%, rgba(220,210,255,0.5) 0%, transparent 1px),
+    radial-gradient(circle 1px at 48% 7%,  rgba(220,210,255,0.55) 0%, transparent 1px),
+    radial-gradient(circle 1px at 68% 28%, rgba(220,210,255,0.45) 0%, transparent 1px),
+    radial-gradient(circle 1px at 28% 38%, rgba(220,210,255,0.4) 0%, transparent 1px),
+    radial-gradient(circle 1px at 92% 42%, rgba(220,210,255,0.5) 0%, transparent 1px),
+    radial-gradient(circle 1px at 6%  58%, rgba(220,210,255,0.45) 0%, transparent 1px),
+    radial-gradient(circle 1px at 60% 70%, rgba(220,210,255,0.3) 0%, transparent 1px);
+  pointer-events: none;
+  animation: sparkle 10s ease-in-out infinite alternate;
+}
+@keyframes float-frame {
+  0%,100% { transform: translateY(0px); }
+  50%     { transform: translateY(-10px); }
+}
+#room-cloud .image-frame { animation: float-frame 7s ease-in-out infinite; border-color: rgba(160,140,230,0.45); }
+#room-cloud .room-eyebrow { color: #a898d8; }
+#room-cloud .room-title   { color: #d8d0f0; }
+#room-cloud .room-divider { background: #9080c0; }
+#room-cloud .text-frame   { border-color: rgba(120,100,200,0.25); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM VIII — GARDEN
+   Palette: sage green + blush petal + clay earth
+   Feels like: dew on leaves, open windows, spring morning
+════════════════════════════════════════════════════════════ */
+#room-garden {
+  background:
+    radial-gradient(ellipse at 25% 65%, #0b1a0a 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 35%, #111808 0%, #080e06 100%);
+  color: #d8ecca;
+}
+@keyframes petal-drift {
+  0%   { transform: translateY(-20px) translateX(0) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 0.65; }
+  80%  { opacity: 0.25; }
+  100% { transform: translateY(100vh) translateX(40px) rotate(180deg); opacity: 0; }
+}
+.petal {
+  position: absolute;
+  width: 8px; height: 6px;
+  border-radius: 50% 50% 50% 0;
+  pointer-events: none;
+  animation: petal-drift linear infinite;
+}
+/* Earth and green light pools */
+#room-garden::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 60%, rgba(80,150,60,0.11) 0%, transparent 45%),
+    radial-gradient(ellipse at 78% 35%, rgba(200,160,100,0.07) 0%, transparent 40%);
+  pointer-events: none;
+}
+/* Warm earth floor blush */
+#room-garden::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 28%;
+  background: linear-gradient(to top, rgba(100,70,30,0.08) 0%, transparent 100%);
+  pointer-events: none;
+}
+@keyframes bloom {
+  0%,100% { opacity: 0.8; filter: brightness(1) saturate(1); }
+  50%     { opacity: 1;   filter: brightness(1.08) saturate(1.1); }
+}
+#room-garden .image-frame { animation: bloom 5.5s ease-in-out infinite; border-color: rgba(100,180,80,0.55); }
+#room-garden .room-eyebrow { color: #90c870; }
+#room-garden .room-title   { color: #d8ecca; }
+#room-garden .room-divider { background: #78b058; }
+#room-garden .text-frame   { border-color: rgba(80,150,60,0.28); }
+
+/* ════════════════════════════════════════════════════════════
+   ROOM IX — FUTURE WING
+   Palette: cold white-blue + near-black + faint electric cyan
+   Feels like: an empty room with potential, a blueprint, a promise
+════════════════════════════════════════════════════════════ */
+#room-future {
+  background:
+    radial-gradient(ellipse at 50% 40%, #050a10 0%, #030608 100%);
+  color: rgba(220,235,250,0.82);
+}
+
+#room-future .room-title {
+  color: rgba(180,230,255,0.9);
+  font-style: normal;
+  letter-spacing: 0.18em;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  text-transform: uppercase;
+}
+
+#room-future .room-eyebrow {
+  color: rgba(130,210,255,0.8);
+}
+
+#room-future .room-divider {
+  background: rgba(80,190,255,0.45);
+}
+
+#room-future .image-frame {
+  border-color: rgba(100,210,255,0.45);
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+#room-future .text-frame {
+  opacity: 0.85;
+  border-color: rgba(100,210,255,0.35);
+}
+
+#room-future .construction-tag {
+  color: rgba(180,230,255,0.85);
+  border-color: rgba(100,210,255,0.45);
+}
+
+/* ── UTILITY ── */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PASSWORD SCREEN -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-password">
+  <p class="pw-eyebrow">Teki's Private Collection</p>
+  <h1 class="pw-title">"Museum of You"</h1>
+  <p class="pw-subtitle">Landscape Mode For Best Experience</p>
+  <div class="pw-divider"></div>
+  <div class="pw-form">
+    <input class="pw-input" type="password" id="pw-input"
+      placeholder="Enter who I am" maxlength="20" autocomplete="off">
+    <p class="pw-error" id="pw-error">Incorrect password</p>
+    <button class="pw-btn" id="pw-btn">Enter the Museum</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- ENTRANCE HALL -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-entrance">
+  <div class="hall-text">
+    <p class="hall-eyebrow">Some people become a memory, art, poem, music,<br>but you… you'll become a museum</p>
+    <h2 class="hall-welcome">WELCOME RANRAN</h2>
+  </div>
+  <div class="door-scene" id="door-scene">
+    <div class="door-interior">
+      <button class="enter-btn" id="enter-museum-btn">Enter the Museum →</button>
+    </div>
+    <div class="door-arch"></div>
+    <div class="door-glow"></div>
+    <div class="doors">
+      <div class="door door-left"></div>
+      <div class="door door-right"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MUSEUM -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-museum">
+
+  <nav class="museum-nav" id="museum-nav">
+    <div class="nav-inner">
+      <span class="nav-logo">Museum of You by Teki</span>
+      <div class="nav-rooms-wrap">
+        <ul class="nav-rooms" id="nav-rooms">
+          <li><button onclick="showRoom('faith')"   class="active" data-room="faith">I. Faith</button></li>
+          <li><button onclick="showRoom('bedroom')" data-room="bedroom">II. Bedroom</button></li>
+          <li><button onclick="showRoom('rain')"    data-room="rain">III. Rain</button></li>
+          <li><button onclick="showRoom('record')"  data-room="record">IV. Record</button></li>
+          <li><button onclick="showRoom('cafe')"    data-room="cafe">V. Café</button></li>
+          <li><button onclick="showRoom('library')" data-room="library">VI. Library</button></li>
+          <li><button onclick="showRoom('cloud')"   data-room="cloud">VII. Cloud</button></li>
+          <li><button onclick="showRoom('garden')"  data-room="garden">VIII. Garden</button></li>
+          <li><button onclick="showRoom('future')"  data-room="future">IX. Future</button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="room-wrapper" id="room-wrapper">
+
+    <!-- ─── ROOM I: FAITH ──────────────────────────────── -->
+    <section class="room active" id="room-faith">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery I</p>
+          <h2 class="room-title">Faith</h2>
+          <div class="room-divider"></div>
+        </div>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUiZfeWB2zAcmxeVrsVjfftlnHpwTbd3EmqG57SJmk3OeM9gih6_v6IYia&s=10" alt="Faith Room Image">
+            <p class="frame-caption">Cathedral Of Praise</p>
+          </div>
+        </div>
+        <p class="text-frame">When I see her in devotion, it feels different.
+
+She doesn't just sing.
+She gives herself into it.
+
+Sometimes her voice breaks a little, but she still continues.
+Sometimes she goes quiet, like she's processing something deeper than words.
+
+There are moments where it doesn't feel like she's just singing anymore,
+it feels like she's responding to something she believes in fully.
+
+Even when she looks overwhelmed, she stays in it.
+
+I don't always understand what she feels,
+but I can tell it reaches her in a way that's real.
+
+And that part stays in my mind.</p>
+        <p class="text-frame quote">Romans 12:1 — Offer your bodies as a living sacrifice, holy and pleasing to God — this is your true and proper worship.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://cdn11.bigcommerce.com/s-3sgvm80uum/images/stencil/original/products/1694/3488/NIV_BIBLE_2__17443.1771526516.jpg?c=2" alt="Faith Room Image 2">
+            <p class="frame-caption">"NIV Holy Bible"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM II: BEDROOM ───────────────────────────── -->
+    <section class="room" id="room-bedroom">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery II — Where Rest Lives</p>
+          <h2 class="room-title">BEDROOM</h2>
+          <div class="room-divider"></div>
+        </div>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/f_auto,q_auto/4_hxdfgt" alt="Bedroom Image">
+            <p class="frame-caption">BED</p>
+          </div>
+        </div>
+        <p class="text-frame">This is the room where we just exist together.
+
+We kiss like it’s normal,
+like it’s just something we do without thinking too much.
+We end up laughing over random stuff,
+saying things that don’t even make sense but still making each other laugh anyway.
+
+Cuddles just happen.
+No planning, no reason, just pulling each other closer.
+Sometimes we’re just quiet,
+lying there like nothing in the world is rushing us.
+
+It feels safe here.
+Like I don’t have to be anything else but here with you.
+And then morning comes,
+and I wake up and you’re still there,
+like that’s just how it’s supposed to be.</p>
+        <div class="two-col">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/f_auto,q_auto/3_ea5usc" alt="">
+            <p class="frame-caption">Lover Girl</p>
+          </div>
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/f_auto,q_auto/2_kw1qul" alt="">
+            <p class="frame-caption">Us</p>
+          </div>
+        </div>
+        <p class="text-frame quote">Just existing with you...</p>
+      </div>
+    </section>
+
+    <!-- ─── ROOM III: RAIN ─────────────────────────────── -->
+    <section class="room" id="room-rain">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery III</p>
+          <h2 class="room-title">RAIN</h2>
+          <div class="room-divider"></div>
+        </div>
+        <p class="text-frame">I don’t really know how to put it into perfect words, but there are days that feel heavy for no clear reason.
+Like everything is normal on the outside, but you can tell something inside is a bit tired.
+Still, you just keep going. You wake up, you show up, you do what needs to be done.
+Even when you don’t really feel like it.
+And I guess that’s what I notice most. Not the energetic you hehe, but the quiet ones where you're clearly struggling a bit, but still choosing to continue anyway.
+It’s not something that gets talked about much, but i'm proud of you.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://dk2dv4ezy246u.cloudfront.net/widgets/sSc46Isfwtk_large.jpg" alt="Rain Room Image">
+            <p class="frame-caption">Rain ~ 1</p>
+          </div>
+        </div>
+        <p class="text-frame quote">I don’t always know exactly what you’re going through, 
+but I can tell there are days when things feel heavier than they look.
+You don’t always have to carry everything alone. Even if you don’t know how to explain it,
+it’s okay to take things slow or just breathe for a bit.
+You don’t need to be “fine” all the time. Rest is allowed. Pausing is allowed.
+And if things ever feel too much, just try to focus on one small thing at a time instead of everything at once.
+That alone helps more than it seems.
+I’m not saying this to fix anything, just reminding you that you don’t have to push through everything perfectly.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHVmlTCQY7vyyROEttAAA6q1q0sZm5hcxcwA_YNNAnAcINCj8QpX-_yRg&s=10" alt="Rain Room Image 2">
+            <p class="frame-caption">RAIN ~ 2</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM IV: RECORD ────────────────────────────── -->
+    <section class="room" id="room-record">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery IV — Sounds of You</p>
+          <h2 class="room-title">RECORD</h2>
+          <div class="room-divider"></div>
+        </div>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://i.scdn.co/image/ab67616d00001e025a0c2870f4f309e382d1fad6" alt="Record Room — Album Art">
+            <p class="frame-caption">Chase Atlantic</p>
+          </div>
+        </div>
+        <p class="text-frame">YOU: “I wrote this song for you, I fell in love with you.”
+SWIM: “The water’s getting colder, let me in your ocean.”
+MOONLIGHT: “We’re running in the moonlight, dancing in the open waves.”
+FALLING: “I’m falling deep within your eyes.”
+23: “Your body looks like heaven.”
+HER: “All I wanna do is stay with her.”
+NO RAINBOWS: “There’s no rainbows, just white lines.”
+CALL ME BACK: “I just wanna know if you’re in love yet, girl.”</p>
+        <p class="text-frame1">Listen to The Day I'm In Love by Anthony Lazaro</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://i.ytimg.com/vi/SQzU-ncf9Ys/maxresdefault.jpg" alt="Record Room Image 2">
+            <p class="frame-caption">Anthony 
+              Lazaro</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM V: CAFÉ ───────────────────────────────── -->
+    <section class="room" id="room-cafe">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery V — Little Moments</p>
+          <h2 class="room-title">CAFE</h2>
+          <div class="room-divider"></div>
+        </div>
+        <!-- Steam wisps above content -->
+        <div class="steam-wrap" aria-hidden="true">
+          <div class="steam"></div>
+          <div class="steam"></div>
+          <div class="steam"></div>
+        </div>
+        <p class="text-frame">Our moments together, sharing a coffee with laughter. 
+Smiles on your face, warmth in your eyes.</p>
+        <div class="two-col">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782415361/5_hreesg.jpg" alt="">
+            <p class="frame-caption">While We Watch</p>
+          </div>
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782415355/6_p2hmff.jpg" alt="">
+            <p class="frame-caption">1st Coffee Together</p>
+          </div>
+        </div>
+        <p class="text-frame quote">Quiet nervous around you, 'cause I'm not used to having 
+someone that makes me feel this way.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782418329/7_jepqkm.jpg" alt="Café Room Image">
+            <p class="frame-caption">Cuddling You</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM VI: LIBRARY ───────────────────────────── -->
+    <section class="room" id="room-library">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery VI</p>
+          <h2 class="room-title">LIBRARY</h2>
+          <div class="room-divider"></div>
+        </div>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782418556/8_utpfle.jpg" alt="Library Room Image">
+            <p class="frame-caption">You Reading</p>
+          </div>
+        </div>
+        <p class="text-frame">I don't think even Shakespeare could write a story as beautiful as the one we're living.</p>
+        <p class="text-frame quote">“Being loved for who you are is the most beautiful thing.” — Jugyeong (True Beauty)</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782418709/9_qk0gbw.jpg" alt="Library Room Image 2">
+            <p class="frame-caption">Me Reading</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM VII: CLOUD ────────────────────────────── -->
+    <section class="room" id="room-cloud">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery VII</p>
+          <h2 class="room-title">CLOUD</h2>
+          <div class="room-divider"></div>
+        </div>
+        <p class="text-frame">Cloud to symbolize my dreams and daydreams. My imaginations that goes rampant, the thoughts of one day. I'm raising your veil, saying "Yes I do, father", then having the sweetest kiss of my life. The forever of not achieving love throughout, but achieving life till even after the end.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782419328/1_pflzkh.jpg" alt="Cloud Room Image">
+            <p class="frame-caption">You</p>
+          </div>
+        </div>
+        <p class="text-frame quote">A dream is a wish your heart makes
+When you're fast asleep
+In dreams, you will lose your heartaches
+Whatever you wish for, you keep
+Have faith in your dreams and someday
+Your rainbow will come smiling through
+No matter how your heart is grieving
+If you keep on believing
+The dream that you wish will come true
+- Cinderella</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://i.pinimg.com/736x/31/75/8f/31758f9bdb47a83e2a5b5ff4084b2f08.jpg" alt="Cloud Room Image 2">
+            <p class="frame-caption">Cinderella</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ROOM VIII: GARDEN ──────────────────────────── -->
+    <section class="room" id="room-garden">
+      <!-- Drifting petals generated by JS -->
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery VIII</p>
+          <h2 class="room-title">GARDEN</h2>
+          <div class="room-divider"></div>
+        </div>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782419838/11_klqqnz.jpg" alt="Garden Room Image">
+            <p class="frame-caption">Us Of Course</p>
+          </div>
+        </div>
+        <p class="text-frame">These pics right here is my favorite picture of us, your hug, your smile, and the sparkle in your eyes... I put them on you, and you look the best wearing the smile I gave you. Why 'GARDEN' room? that's because you bloom, with how much love I pour into your heart.</p>
+        <div class="two-col">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782419840/22_n1zswi.jpg" alt="">
+            <p class="frame-caption">Favorite Pic #1</p>
+          </div>
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782419843/33_gfy49q.jpg" alt="">
+            <p class="frame-caption">Favorite Pic #2</p>
+          </div>
+        </div>
+        <p class="text-frame quote">These are my favorite pictures of you, I just wanna put them here 'cause you look good in em. Your eyes like seeing directly into my soul, those lips that tempt me to kiss you, those elf like ears you have that I adore, that sharp nose that fits you so much. As well as the face that I love so much.</p>
+      </div>
+    </section>
+
+    <!-- ─── ROOM IX: FUTURE WING ───────────────────────── -->
+    <section class="room" id="room-future">
+      <div class="room-content">
+        <div class="room-header">
+          <p class="room-eyebrow">Gallery IX — Under Construction</p>
+          <h2 class="room-title">FUTURE</h2>
+          <div class="room-divider"></div>
+        </div>
+        <p class="text-frame">Us:
+• Grow old with you.
+• Learn your habits until they feel like home.
+• Build a relationship that feels peaceful, not rushed.
+• Continue choosing you, even on difficult days.
+• Become better people together.
+• Support your dreams and let you support mine.
+• Build a life that feels safe for both of us.
+• Stay with you through the good seasons and the bad ones.
+• Learn how to solve problems together.
+• Celebrate our small victories.
+• Be your comfort after long days.
+• Continue laughing at stupid things years from now.
+• Never stop dating you.
+• Learn your love language better every year.
+• Grow together instead of growing apart.
+
+Faith:
+• Pray with you.
+• Attend church with you.
+• Support your relationship with God.
+• Read devotionals with you.
+• Encourage you during difficult seasons of faith.
+• Thank God with you during good seasons.
+• Remind each other to keep God first.
+• Build a relationship that honors both my love for you and your devotion to God.
+
+Home:
+• Have a place we can call ours.
+• Decorate our room together.
+• Cook meals with you.
+• Grocery shop with you.
+• Fall asleep beside you.
+• Wake up beside you.
+• Have slow mornings with you.
+• Watch movies while lying beside you.
+• Share blankets during rainy days.
+• Build traditions that belong only to us.
+• Create a home that feels peaceful.
+• Have a room filled with our memories.
+
+Adventures:
+• Travel with you.
+• Visit places we've only talked about.
+• Watch sunsets with you.
+• Walk around cities without plans.
+• Take random photos with you.
+• Try new foods with you.
+• Visit bookstores with you.
+• Explore cafés with you.
+• Go on spontaneous trips.
+• Get lost somewhere with you and laugh about it later.
+• Watch concerts together.
+• Drive somewhere with no destination.
+
+My Goals:
+• Graduate.
+• Build a stable career.
+• Continue improving myself.
+• Heal from my past.
+• Become emotionally mature.
+• Become financially responsible.
+• Learn how to love you better.
+• Become someone who can give you peace and stability.
+• Continue growing in my faith.
+• Build a future I can proudly share with you.
+• Become someone worthy of the future we want.
+
+Your Dreams:
+• Support your dreams.
+• Encourage your studies and future.
+• Watch you succeed.
+• Be present during your important milestones.
+• Celebrate your achievements.
+• Help you feel safe pursuing what you want.
+• Remind you to rest when you need to.
+• Continue believing in you.
+• Stand beside you while you chase the life you want.
+
+Small Dreams:
+• Late-night calls with you.
+• Sending you good morning messages.
+• Eating meals together.
+• Studying beside you.
+• Falling asleep on call.
+• Sharing songs with you.
+• Reading books beside you.
+• Watching the rain with you.
+• Holding your hand while walking.
+• Giving you long hugs after difficult days.
+• Still laughing at our inside jokes years from now.
+• Looking back one day and saying, "We actually made it."
+• Watching you fall asleep beside me.
+• Making coffee or breakfast for you.
+• Spending quiet days doing absolutely nothing together.
+• Growing old enough to tell our story someday.</p>
+        <div class="flex-center">
+          <div class="image-frame">
+            <img src="https://res.cloudinary.com/df6wvfqhh/image/upload/v1782421146/44_r6m28u.jpg" alt="Future Wing Image">
+            <p class="frame-caption">Under Construction</p>
+          </div>
+        </div>
+        <p class="text-frame quote">The picture above is the construction worker of this museum ;P</p>
+        <p class="construction-tag">— This museum is not yet complete. It is still being built for you. —</p>
+      </div>
+    </section>
+
+  </div><!-- /room-wrapper -->
+</div><!-- /screen-museum -->
+
+<script>
+/* ── PASSWORD ─────────────────────────────────────── */
+const PASSWORD = 'MOLLIE';
+const pwInput  = document.getElementById('pw-input');
+const pwBtn    = document.getElementById('pw-btn');
+const pwError  = document.getElementById('pw-error');
+const screenPw = document.getElementById('screen-password');
+const screenEnt= document.getElementById('screen-entrance');
+const doorScene= document.getElementById('door-scene');
+const enterBtn = document.getElementById('enter-museum-btn');
+const screenMus= document.getElementById('screen-museum');
+
+function attemptEntry() {
+  const val = pwInput.value.trim().toUpperCase();
+  if (val === PASSWORD) {
+    pwError.classList.remove('visible');
+    screenPw.classList.remove('active');
+    setTimeout(() => {
+      screenEnt.classList.add('active');
+      setTimeout(() => { doorScene.classList.add('open'); }, 600);
+    }, 900);
+  } else {
+    pwError.classList.add('visible');
+    pwInput.classList.add('shake');
+    pwInput.addEventListener('animationend', () => pwInput.classList.remove('shake'), { once: true });
+    pwInput.value = '';
+  }
+}
+pwBtn.addEventListener('click', attemptEntry);
+pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') attemptEntry(); });
+
+/* ── ENTER MUSEUM ─────────────────────────────────── */
+enterBtn.addEventListener('click', () => {
+  screenEnt.classList.remove('active');
+  setTimeout(() => { screenMus.classList.add('active'); updateLayout(); }, 900);
+});
+
+/* ── NAV HEIGHT OFFSET ────────────────────────────── */
+function updateLayout() {
+  const nav = document.getElementById('museum-nav');
+  const h = nav.offsetHeight;
+  const wrapper = document.getElementById('room-wrapper');
+  wrapper.style.marginTop = h + 'px';
+  wrapper.style.height = 'calc(100vh - ' + h + 'px)';
+}
+window.addEventListener('resize', updateLayout);
+window.addEventListener('load', updateLayout);
+// also call immediately
+updateLayout();
+
+/* ── ROOM SWITCHING ───────────────────────────────── */
+let currentRoom = 'faith';
+
+function showRoom(roomId) {
+  if (roomId === currentRoom) return;
+  const current = document.getElementById('room-' + currentRoom);
+  const next    = document.getElementById('room-' + roomId);
+  if (!next) return;
+
+  // Scroll next room to top before showing
+  next.scrollTop = 0;
+
+  current.classList.remove('active');
+  setTimeout(() => next.classList.add('active'), 400);
+
+  document.querySelectorAll('.nav-rooms button').forEach(b => b.classList.remove('active'));
+  const activeBtn = document.querySelector(`.nav-rooms button[data-room="${roomId}"]`);
+  if (activeBtn) {
+    activeBtn.classList.add('active');
+    // Scroll nav button into view on mobile
+    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  currentRoom = roomId;
+}
+
+/* ── GARDEN PETALS ────────────────────────────────── */
+function spawnPetals() {
+  const garden = document.getElementById('room-garden');
+  const colors = ['rgba(200,120,140,0.3)', 'rgba(240,200,160,0.25)', 'rgba(160,210,130,0.2)'];
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.classList.add('petal');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = '-10px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (8 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    garden.appendChild(p);
+  }
+}
+spawnPetals();
+</script>
+</body>
+</html>
